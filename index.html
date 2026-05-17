@@ -1,0 +1,1290 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>泡泡玛特盲盒抽款概率计算器</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --ink: #172033;
+      --muted: #667085;
+      --line: #e6e8ef;
+      --soft: #f1f4f9;
+      --brand: #5847ff;
+      --brand-2: #ebe9ff;
+      --good: #0d9488;
+      --warn: #b45309;
+      --bad: #b42318;
+      --shadow: 0 10px 35px rgba(23, 32, 51, .08);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: linear-gradient(180deg, #fbfbff 0%, var(--bg) 260px);
+      color: var(--ink);
+    }
+
+    .wrap {
+      width: min(1180px, calc(100% - 28px));
+      margin: 0 auto;
+      padding: 28px 0 56px;
+    }
+
+    header {
+      padding: 22px 0 14px;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(28px, 4vw, 44px);
+      letter-spacing: -.04em;
+      line-height: 1.08;
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 20px;
+      letter-spacing: -.02em;
+    }
+
+    h3 {
+      margin: 18px 0 10px;
+      font-size: 16px;
+    }
+
+    p {
+      margin: 8px 0;
+      line-height: 1.7;
+    }
+
+    .lead {
+      max-width: 900px;
+      color: var(--muted);
+      font-size: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 22px;
+      margin: 18px 0;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 14px;
+      align-items: start;
+    }
+
+    .col-8 { grid-column: span 8; }
+    .col-6 { grid-column: span 6; }
+    .col-4 { grid-column: span 4; }
+    .col-3 { grid-column: span 3; }
+    .col-12 { grid-column: span 12; }
+
+    @media (max-width: 820px) {
+      .col-8, .col-6, .col-4, .col-3 { grid-column: span 12; }
+      .card { padding: 18px; }
+    }
+
+    label.label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+      margin-top: 7px;
+    }
+
+    input[type="number"], input[type="text"], textarea, select {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 11px 12px;
+      font: inherit;
+      outline: none;
+    }
+
+    textarea {
+      min-height: 106px;
+      resize: vertical;
+      line-height: 1.55;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 4px rgba(88, 71, 255, .11);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-top: 14px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 11px 16px;
+      font: inherit;
+      font-weight: 750;
+      cursor: pointer;
+      background: var(--soft);
+      color: var(--ink);
+      transition: transform .08s ease, filter .08s ease;
+    }
+
+    button:hover { filter: brightness(.98); }
+    button:active { transform: translateY(1px); }
+
+    .primary {
+      background: var(--brand);
+      color: #fff;
+      padding-inline: 20px;
+    }
+
+    .danger {
+      background: #fee4e2;
+      color: var(--bad);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--line);
+      background: var(--soft);
+      border-radius: 999px;
+      padding: 7px 10px;
+      font-size: 13px;
+      color: var(--muted);
+      margin: 4px 6px 4px 0;
+      white-space: nowrap;
+    }
+
+    .summary-line {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border: 1px dashed #cdd3df;
+      border-radius: 14px;
+      background: #fbfcff;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .checkbox-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .check {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 8px 10px;
+      background: #fff;
+      user-select: none;
+      font-size: 14px;
+    }
+
+    .check input { margin: 0; }
+
+    .row-card {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px;
+      margin: 12px 0;
+      background: #fff;
+    }
+
+    .row-head {
+      display: grid;
+      grid-template-columns: minmax(150px, 1.1fr) minmax(150px, .9fr);
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 720px) {
+      .row-head { grid-template-columns: 1fr; }
+    }
+
+    .buy-toggle {
+      display: inline-flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .muted { color: var(--muted); }
+    .small { font-size: 13px; }
+
+    .notice {
+      border: 1px solid #fedf89;
+      background: #fffbeb;
+      color: #7a4b00;
+      border-radius: 14px;
+      padding: 12px 14px;
+      line-height: 1.65;
+      margin-top: 12px;
+    }
+
+    .error {
+      border: 1px solid #fda29b;
+      background: #fff1f0;
+      color: var(--bad);
+      border-radius: 14px;
+      padding: 12px 14px;
+      line-height: 1.65;
+      margin-top: 12px;
+    }
+
+    .ok {
+      border: 1px solid #99f6e4;
+      background: #f0fdfa;
+      color: #115e59;
+      border-radius: 14px;
+      padding: 12px 14px;
+      line-height: 1.65;
+      margin-top: 12px;
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin: 14px 0;
+    }
+
+    @media (max-width: 900px) {
+      .result-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 560px) {
+      .result-grid { grid-template-columns: 1fr; }
+    }
+
+    .metric {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .metric .label {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .metric .value {
+      font-size: 26px;
+      font-weight: 850;
+      letter-spacing: -.03em;
+      margin-top: 6px;
+    }
+
+    .table-wrap {
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      margin-top: 12px;
+      background: #fff;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 760px;
+    }
+
+    th, td {
+      border-bottom: 1px solid var(--line);
+      padding: 11px 12px;
+      text-align: left;
+      vertical-align: top;
+      font-size: 14px;
+    }
+
+    th {
+      background: #fbfcff;
+      color: #344054;
+      font-size: 13px;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    tr:last-child td { border-bottom: 0; }
+
+    .prob-cell {
+      min-width: 142px;
+    }
+
+    .prob-num {
+      font-weight: 800;
+      margin-bottom: 6px;
+      display: inline-block;
+    }
+
+    .bar {
+      height: 9px;
+      background: #edf0f6;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar > span {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: var(--brand);
+      border-radius: 999px;
+    }
+
+    .tag {
+      display: inline-flex;
+      background: var(--brand-2);
+      color: #3426a3;
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      margin: 2px 4px 2px 0;
+    }
+
+    details {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-top: 12px;
+      background: #fff;
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 800;
+    }
+
+    .footer-note {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.7;
+      margin-top: 16px;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>泡泡玛特盲盒抽款概率计算器</h1>
+      <p class="lead">
+        适合“一段里每个普通款各 1 个”的盲盒：可以录入每个可见盒子的摇盒排除信息，
+        也可以录入已经被一个或多个人买走的隐藏盒数量。计算结果是条件概率，不是模拟抽样。
+      </p>
+    </header>
+
+    <section class="card">
+      <h2>1. 基础设置</h2>
+      <div class="grid">
+        <div class="col-8">
+          <label class="label" for="styleNames">这一段里的款式名称</label>
+          <textarea id="styleNames">A, B, C, D, E, F</textarea>
+          <div class="hint">用逗号、中文逗号、空格或换行分隔。默认假设每个款在这一段里各出现 1 次。</div>
+        </div>
+        <div class="col-4">
+          <label class="label" for="visibleCount">现在你面前还剩几个可见盒？</label>
+          <input id="visibleCount" type="number" min="0" max="20" value="6" />
+          <div class="hint">已被买走/不在你面前的盒数 = 总款数 − 可见盒数。可以是 0、1、2、3……代表不止一个人买过。</div>
+
+          <label class="label" for="maxCombo" style="margin-top:14px;">推荐组合最多买几盒？</label>
+          <input id="maxCombo" type="number" min="1" max="20" value="3" />
+          <div class="hint">用于下方自动推荐“买 1 盒/2 盒/3 盒”的最佳组合。</div>
+        </div>
+      </div>
+      <div id="setupSummary" class="summary-line"></div>
+      <div class="btn-row">
+        <button class="primary" id="applyBtn">应用设置 / 生成盒子</button>
+        <button id="exampleFullBtn">示例：完整 6 盒，2 盒排除 A</button>
+        <button id="exampleHiddenBtn">示例：2 盒已被买走</button>
+        <button id="exampleTwoTargetBtn">示例：想要 A 或 B</button>
+        <button class="danger" id="clearBtn">清空排除信息</button>
+      </div>
+      <div class="notice">
+        重要：如果之前的人是随机拿走盒子，只填“已被买走数量”就够了；如果你知道某个已买走盒子的摇盒排除信息，可以在“已被买走/隐藏盒子”里补充。若之前的人也会摇盒、且专门挑热门款，但你不知道他们看到的信息，本页无法凭空推断他们的偏好，只能按你录入的客观信息计算。
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>2. 选择你想要的目标款</h2>
+      <div id="targetBox" class="checkbox-grid"></div>
+      <div class="hint">可以选 1 个目标，也可以选多个目标。比如你想要 A 或 B，就同时勾 A 和 B。</div>
+    </section>
+
+    <section class="card">
+      <h2>3. 可见盒子：录入每盒“可以排除的款”</h2>
+      <p class="muted small">每一行代表你现在能买到的一个盒子。勾选“这个盒子不可能是哪些款”。如果你准备买某些盒子，也勾选“加入我的购买组合”。</p>
+      <div id="visibleRows"></div>
+    </section>
+
+    <section class="card">
+      <h2>4. 已被买走/隐藏盒子</h2>
+      <p class="muted small">这些盒子已经不在你面前，可能是一个人买走，也可能是多个人分别买走。默认不知道它们排除了什么；如果你知道某个隐藏盒的排除信息，也可以勾上。</p>
+      <div id="hiddenRows"></div>
+    </section>
+
+    <div class="btn-row" style="justify-content:center; margin: 22px 0;">
+      <button class="primary" id="calcBtn" style="font-size:17px; padding:14px 26px;">计算概率</button>
+    </div>
+
+    <section id="resultCard" class="card hidden">
+      <h2>计算结果</h2>
+      <div id="messages"></div>
+      <div id="metrics" class="result-grid"></div>
+      <div id="selectedResult"></div>
+      <div id="boxTable"></div>
+      <div id="comboResult"></div>
+      <details>
+        <summary>这个网页怎么算的？</summary>
+        <p>
+          程序会把“每个款在这一段里各出现 1 次”作为约束，然后枚举/动态规划所有符合你录入排除信息的完整排列。
+          已被买走的盒子也会作为隐藏位置参与计算，所以如果有 2 盒被买走，目标款落在隐藏区的概率会一起被算进去。
+        </p>
+        <p>
+          对每个可见盒，概率 = 在所有合法排列中，该盒装有目标款的排列数 ÷ 所有合法排列数。
+          因此它会自动处理“完整段”“残段”“多个人买走”“多个目标款”“多个盒子一起买”的情况。
+        </p>
+      </details>
+      <div class="footer-note">
+        模型假设：普通款不重复；排除信息准确；所有满足排除信息的排列在先验上等可能。隐藏款、端盒位置规律、店员摆放规律、前人有选择性挑盒等额外信息，需要另行建模。
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const MAX_STYLES = 20;
+    const SLOW_STYLE_COUNT = 18;
+    const EXACT_MULTI_TARGET_COMBO_STYLE_LIMIT = 16;
+    const COMBO_ENUM_LIMIT = 3500;
+    const LARGE_MULTI_TARGET_COMBO_LIMIT = 120;
+
+    const els = {
+      styleNames: document.getElementById('styleNames'),
+      visibleCount: document.getElementById('visibleCount'),
+      maxCombo: document.getElementById('maxCombo'),
+      setupSummary: document.getElementById('setupSummary'),
+      applyBtn: document.getElementById('applyBtn'),
+      calcBtn: document.getElementById('calcBtn'),
+      clearBtn: document.getElementById('clearBtn'),
+      exampleFullBtn: document.getElementById('exampleFullBtn'),
+      exampleHiddenBtn: document.getElementById('exampleHiddenBtn'),
+      exampleTwoTargetBtn: document.getElementById('exampleTwoTargetBtn'),
+      targetBox: document.getElementById('targetBox'),
+      visibleRows: document.getElementById('visibleRows'),
+      hiddenRows: document.getElementById('hiddenRows'),
+      resultCard: document.getElementById('resultCard'),
+      messages: document.getElementById('messages'),
+      metrics: document.getElementById('metrics'),
+      selectedResult: document.getElementById('selectedResult'),
+      boxTable: document.getElementById('boxTable'),
+      comboResult: document.getElementById('comboResult')
+    };
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#039;');
+    }
+
+    function parseStyles() {
+      const raw = els.styleNames.value
+        .split(/[\n,，、;；\s]+/)
+        .map(s => s.trim())
+        .filter(Boolean);
+
+      const seen = new Set();
+      const styles = [];
+      for (const name of raw) {
+        if (!seen.has(name)) {
+          seen.add(name);
+          styles.push(name);
+        }
+      }
+      return styles;
+    }
+
+    function clampInt(value, min, max, fallback) {
+      const n = Number.parseInt(value, 10);
+      if (Number.isNaN(n)) return fallback;
+      return Math.max(min, Math.min(max, n));
+    }
+
+    function styleIndexFromInput(input) {
+      const idx = Number(input.dataset.styleIndex);
+      return Number.isInteger(idx) ? idx : -1;
+    }
+
+    function namesFromChecked(container, styles, selector) {
+      const names = [];
+      container.querySelectorAll(selector).forEach(input => {
+        const idx = styleIndexFromInput(input);
+        if (input.checked && styles[idx] !== undefined) names.push(styles[idx]);
+      });
+      return names;
+    }
+
+    function collectCurrentSelections() {
+      const styles = parseStyles();
+      const targetNames = namesFromChecked(els.targetBox, styles, 'input[data-target="1"]');
+      const visibleRows = [];
+      const hiddenRows = [];
+
+      document.querySelectorAll('[data-row-type="visible"]').forEach(row => {
+        const label = row.querySelector('[data-label="1"]')?.value || '';
+        const buy = Boolean(row.querySelector('[data-buy="1"]')?.checked);
+        const excludedNames = namesFromChecked(row, styles, 'input[data-exclude="1"]');
+        visibleRows.push({ label, buy, excludedNames });
+      });
+
+      document.querySelectorAll('[data-row-type="hidden"]').forEach(row => {
+        const label = row.querySelector('[data-label="1"]')?.value || '';
+        const excludedNames = namesFromChecked(row, styles, 'input[data-exclude="1"]');
+        hiddenRows.push({ label, excludedNames });
+      });
+
+      return { targetNames, visibleRows, hiddenRows };
+    }
+
+    function checkboxHtml({ id, checked, data, label }) {
+      const dataAttrs = Object.entries(data || {})
+        .map(([k, v]) => `data-${k}="${escapeHtml(v)}"`)
+        .join(' ');
+      return `
+        <label class="check" for="${escapeHtml(id)}">
+          <input id="${escapeHtml(id)}" type="checkbox" ${checked ? 'checked' : ''} ${dataAttrs} />
+          <span>${escapeHtml(label)}</span>
+        </label>`;
+    }
+
+    function renderTargetBox(styles, targetNames) {
+      const checkedSet = new Set(targetNames || []);
+      const useDefault = checkedSet.size === 0;
+      els.targetBox.innerHTML = styles.map((style, idx) => checkboxHtml({
+        id: `target-${idx}`,
+        checked: checkedSet.has(style) || (useDefault && idx === 0),
+        data: { target: '1', 'style-index': idx },
+        label: style
+      })).join('');
+    }
+
+    function renderRow(type, rowIndex, styles, rowData) {
+      const excludedSet = new Set(rowData?.excludedNames || []);
+      const isVisible = type === 'visible';
+      const defaultLabel = isVisible ? `${rowIndex + 1}号盒` : `已买走${rowIndex + 1}`;
+      const label = rowData?.label || defaultLabel;
+
+      const excludeChecks = styles.map((style, idx) => checkboxHtml({
+        id: `${type}-${rowIndex}-exclude-${idx}`,
+        checked: excludedSet.has(style),
+        data: { exclude: '1', 'style-index': idx },
+        label: style
+      })).join('');
+
+      const buyHtml = isVisible ? `
+        <label class="buy-toggle">
+          <input type="checkbox" data-buy="1" ${rowData?.buy ? 'checked' : ''} />
+          加入我的购买组合
+        </label>` : `<span class="muted small">隐藏/已买走，不能加入购买组合</span>`;
+
+      return `
+        <div class="row-card" data-row-type="${type}" data-row-index="${rowIndex}">
+          <div class="row-head">
+            <div>
+              <label class="label" for="${type}-${rowIndex}-label">${isVisible ? '可见盒子' : '隐藏盒子'}名称</label>
+              <input id="${type}-${rowIndex}-label" type="text" data-label="1" value="${escapeHtml(label)}" />
+            </div>
+            <div>${buyHtml}</div>
+          </div>
+          <div>
+            <div class="label">这个盒子可排除：</div>
+            <div class="checkbox-grid">${excludeChecks}</div>
+          </div>
+        </div>`;
+    }
+
+    function renderAll(preset = null) {
+      const styles = parseStyles();
+      const current = preset || collectCurrentSelections();
+
+      if (styles.length === 0) {
+        els.setupSummary.innerHTML = '<span class="error">请至少输入 1 个款式名称。</span>';
+        els.targetBox.innerHTML = '';
+        els.visibleRows.innerHTML = '';
+        els.hiddenRows.innerHTML = '';
+        return;
+      }
+
+      if (styles.length > MAX_STYLES) {
+        els.setupSummary.innerHTML = `<span class="error">当前输入了 ${styles.length} 个款式。为了在浏览器里保持精确计算，本页面最多支持 ${MAX_STYLES} 个款式。</span>`;
+        return;
+      }
+
+      const total = styles.length;
+      els.visibleCount.max = total;
+      els.maxCombo.max = total;
+      const visible = clampInt(els.visibleCount.value, 0, total, total);
+      els.visibleCount.value = visible;
+      const hidden = total - visible;
+      const speedNote = total >= SLOW_STYLE_COUNT ? `，${total} 款计算可能需要几秒` : '';
+
+      els.setupSummary.innerHTML = `
+        <span class="pill">总款数/总盒数：${total}</span>
+        <span class="pill">可见盒数：${visible}</span>
+        <span class="pill">已被买走/隐藏盒数：${hidden}</span>
+        <span class="pill">支持多人买走：${hidden > 1 ? '是' : hidden === 1 ? '1 盒隐藏' : '当前完整段'}</span>
+        <span class="pill">精确计算上限：${MAX_STYLES} 款${speedNote}</span>
+      `;
+
+      renderTargetBox(styles, current.targetNames || []);
+
+      const visibleRows = [];
+      for (let i = 0; i < visible; i++) {
+        visibleRows.push(renderRow('visible', i, styles, current.visibleRows?.[i] || null));
+      }
+      els.visibleRows.innerHTML = visibleRows.length ? visibleRows.join('') : '<div class="notice">现在没有可见盒子。请把可见盒数调大。</div>';
+
+      const hiddenRows = [];
+      for (let i = 0; i < hidden; i++) {
+        hiddenRows.push(renderRow('hidden', i, styles, current.hiddenRows?.[i] || null));
+      }
+      els.hiddenRows.innerHTML = hiddenRows.length ? hiddenRows.join('') : '<div class="ok">没有已买走/隐藏盒子：这是完整段。</div>';
+
+      els.resultCard.classList.add('hidden');
+    }
+
+    function clearExclusions() {
+      document.querySelectorAll('input[data-exclude="1"]').forEach(input => { input.checked = false; });
+      document.querySelectorAll('input[data-buy="1"]').forEach(input => { input.checked = false; });
+      els.resultCard.classList.add('hidden');
+    }
+
+    function setStyles(names) {
+      els.styleNames.value = names.join(', ');
+    }
+
+    function loadExampleFull() {
+      setStyles(['A', 'B', 'C', 'D', 'E', 'F']);
+      els.visibleCount.value = 6;
+      els.maxCombo.value = 4;
+      renderAll({
+        targetNames: ['A'],
+        visibleRows: [
+          { label: '1号盒', buy: false, excludedNames: ['A'] },
+          { label: '2号盒', buy: false, excludedNames: ['A'] },
+          { label: '3号盒', buy: true, excludedNames: [] },
+          { label: '4号盒', buy: true, excludedNames: [] },
+          { label: '5号盒', buy: true, excludedNames: [] },
+          { label: '6号盒', buy: true, excludedNames: [] }
+        ],
+        hiddenRows: []
+      });
+      calculate();
+    }
+
+    function loadExampleHidden() {
+      setStyles(['A', 'B', 'C', 'D', 'E', 'F']);
+      els.visibleCount.value = 4;
+      els.maxCombo.value = 3;
+      renderAll({
+        targetNames: ['A'],
+        visibleRows: [
+          { label: '剩余1号盒', buy: false, excludedNames: ['A'] },
+          { label: '剩余2号盒', buy: false, excludedNames: ['A'] },
+          { label: '剩余3号盒', buy: true, excludedNames: [] },
+          { label: '剩余4号盒', buy: true, excludedNames: [] }
+        ],
+        hiddenRows: [
+          { label: '已买走1', excludedNames: [] },
+          { label: '已买走2', excludedNames: [] }
+        ]
+      });
+      calculate();
+    }
+
+    function loadExampleTwoTarget() {
+      setStyles(['A', 'B', 'C', 'D', 'E', 'F']);
+      els.visibleCount.value = 6;
+      els.maxCombo.value = 3;
+      renderAll({
+        targetNames: ['A', 'B'],
+        visibleRows: [
+          { label: '1号盒', buy: false, excludedNames: ['A', 'B'] },
+          { label: '2号盒', buy: false, excludedNames: ['A', 'B'] },
+          { label: '3号盒', buy: true, excludedNames: [] },
+          { label: '4号盒', buy: false, excludedNames: [] },
+          { label: '5号盒', buy: false, excludedNames: [] },
+          { label: '6号盒', buy: false, excludedNames: [] }
+        ],
+        hiddenRows: []
+      });
+      calculate();
+    }
+
+    function collectCalculationInput() {
+      const styles = parseStyles();
+      const n = styles.length;
+      const allMask = (1 << n) - 1;
+      const targetIdxs = [];
+      els.targetBox.querySelectorAll('input[data-target="1"]').forEach(input => {
+        const idx = styleIndexFromInput(input);
+        if (input.checked && idx >= 0 && idx < n) targetIdxs.push(idx);
+      });
+
+      const visibleRows = [];
+      document.querySelectorAll('[data-row-type="visible"]').forEach((row, rowIndex) => {
+        let excludedMask = 0;
+        row.querySelectorAll('input[data-exclude="1"]').forEach(input => {
+          const idx = styleIndexFromInput(input);
+          if (input.checked && idx >= 0 && idx < n) excludedMask |= (1 << idx);
+        });
+        visibleRows.push({
+          positionIndex: rowIndex,
+          type: 'visible',
+          label: row.querySelector('[data-label="1"]')?.value || `${rowIndex + 1}号盒`,
+          buy: Boolean(row.querySelector('[data-buy="1"]')?.checked),
+          excludedMask,
+          allowedMask: allMask & ~excludedMask
+        });
+      });
+
+      const hiddenRows = [];
+      document.querySelectorAll('[data-row-type="hidden"]').forEach((row, rowIndex) => {
+        let excludedMask = 0;
+        row.querySelectorAll('input[data-exclude="1"]').forEach(input => {
+          const idx = styleIndexFromInput(input);
+          if (input.checked && idx >= 0 && idx < n) excludedMask |= (1 << idx);
+        });
+        hiddenRows.push({
+          positionIndex: visibleRows.length + rowIndex,
+          type: 'hidden',
+          label: row.querySelector('[data-label="1"]')?.value || `已买走${rowIndex + 1}`,
+          buy: false,
+          excludedMask,
+          allowedMask: allMask & ~excludedMask
+        });
+      });
+
+      return { styles, targetIdxs, visibleRows, hiddenRows, positions: [...visibleRows, ...hiddenRows] };
+    }
+
+    function bitNames(mask, styles) {
+      const names = [];
+      for (let i = 0; i < styles.length; i++) {
+        if (mask & (1 << i)) names.push(styles[i]);
+      }
+      return names;
+    }
+
+    function formatPct(p) {
+      if (!Number.isFinite(p)) return '—';
+      const pct = p * 100;
+      if (Math.abs(pct) < 0.005) return '0%';
+      if (pct < 1) return `${pct.toFixed(2)}%`;
+      if (pct < 10) return `${pct.toFixed(1)}%`;
+      return `${pct.toFixed(1)}%`;
+    }
+
+    function formatCount(x) {
+      if (!Number.isFinite(x)) return '—';
+      if (x < 1e9) return Math.round(x).toLocaleString('zh-CN');
+      return x.toExponential(4);
+    }
+
+    function precomputePopCounts(size) {
+      const pop = new Uint8Array(size);
+      for (let i = 1; i < size; i++) pop[i] = pop[i >> 1] + (i & 1);
+      return pop;
+    }
+
+    function bitIndex(bit) {
+      return 31 - Math.clz32(bit);
+    }
+
+    function countMatchings(allowedMasks, n, popCounts) {
+      const size = 1 << n;
+      const full = size - 1;
+      for (let i = 0; i < n; i++) {
+        if (allowedMasks[i] === 0) return 0;
+      }
+      const dp = new Float64Array(size);
+      dp[0] = 1;
+      for (let mask = 0; mask < size; mask++) {
+        const val = dp[mask];
+        if (val === 0) continue;
+        const pos = popCounts[mask];
+        if (pos >= n) continue;
+        let available = allowedMasks[pos] & (full ^ mask);
+        while (available) {
+          const bit = available & -available;
+          dp[mask | bit] += val;
+          available -= bit;
+        }
+      }
+      return dp[full];
+    }
+
+    function buildForwardBackward(allowedMasks, n, popCounts) {
+      const size = 1 << n;
+      const full = size - 1;
+      const forward = Array.from({ length: n + 1 }, () => new Float64Array(size));
+      const backward = Array.from({ length: n + 1 }, () => new Float64Array(size));
+
+      forward[0][0] = 1;
+      for (let pos = 0; pos < n; pos++) {
+        const cur = forward[pos];
+        const next = forward[pos + 1];
+        const allowed = allowedMasks[pos];
+        for (let mask = 0; mask < size; mask++) {
+          const val = cur[mask];
+          if (val === 0 || popCounts[mask] !== pos) continue;
+          let available = allowed & (full ^ mask);
+          while (available) {
+            const bit = available & -available;
+            next[mask | bit] += val;
+            available -= bit;
+          }
+        }
+      }
+
+      backward[n][full] = 1;
+      for (let pos = n - 1; pos >= 0; pos--) {
+        const cur = backward[pos];
+        const next = backward[pos + 1];
+        const allowed = allowedMasks[pos];
+        for (let mask = 0; mask < size; mask++) {
+          if (popCounts[mask] !== pos) continue;
+          let available = allowed & (full ^ mask);
+          let sum = 0;
+          while (available) {
+            const bit = available & -available;
+            sum += next[mask | bit];
+            available -= bit;
+          }
+          cur[mask] = sum;
+        }
+      }
+
+      return { forward, backward };
+    }
+
+    function computeMarginals(allowedMasks, n, total, popCounts) {
+      const size = 1 << n;
+      const full = size - 1;
+      const { forward, backward } = buildForwardBackward(allowedMasks, n, popCounts);
+      const marginals = Array.from({ length: n }, () => Array(n).fill(0));
+
+      for (let pos = 0; pos < n; pos++) {
+        const cur = forward[pos];
+        const next = backward[pos + 1];
+        const allowed = allowedMasks[pos];
+        for (let mask = 0; mask < size; mask++) {
+          const left = cur[mask];
+          if (left === 0 || popCounts[mask] !== pos) continue;
+          let available = allowed & (full ^ mask);
+          while (available) {
+            const bit = available & -available;
+            marginals[pos][bitIndex(bit)] += left * next[mask | bit] / total;
+            available -= bit;
+          }
+        }
+      }
+
+      return marginals;
+    }
+
+    function barHtml(p) {
+      const width = Math.max(0, Math.min(100, p * 100));
+      return `<span class="prob-num">${formatPct(p)}</span><div class="bar"><span style="width:${width}%"></span></div>`;
+    }
+
+    function makeMetric(label, value, detail = '') {
+      return `
+        <div class="metric">
+          <div class="label">${label}</div>
+          <div class="value">${value}</div>
+          ${detail ? `<div class="hint">${detail}</div>` : ''}
+        </div>`;
+    }
+
+    function combinations(items, k, limit = Infinity) {
+      const result = [];
+      const buf = [];
+      function dfs(start) {
+        if (result.length >= limit) return;
+        if (buf.length === k) {
+          result.push(buf.slice());
+          return;
+        }
+        for (let i = start; i <= items.length - (k - buf.length); i++) {
+          buf.push(items[i]);
+          dfs(i + 1);
+          buf.pop();
+          if (result.length >= limit) return;
+        }
+      }
+      dfs(0);
+      return result;
+    }
+
+    function combinationCount(n, k) {
+      if (k < 0 || k > n) return 0;
+      let res = 1;
+      for (let i = 1; i <= k; i++) res = res * (n - k + i) / i;
+      return Math.round(res);
+    }
+
+    function calculate() {
+      renderAll(collectCurrentSelections());
+      const input = collectCalculationInput();
+      const { styles, targetIdxs, visibleRows, hiddenRows, positions } = input;
+      const n = styles.length;
+
+      els.resultCard.classList.remove('hidden');
+      els.messages.innerHTML = '';
+      els.metrics.innerHTML = '';
+      els.selectedResult.innerHTML = '';
+      els.boxTable.innerHTML = '';
+      els.comboResult.innerHTML = '';
+
+      const errors = [];
+      if (n === 0) errors.push('请至少输入 1 个款式。');
+      if (n > MAX_STYLES) errors.push(`最多支持 ${MAX_STYLES} 个款式。`);
+      if (positions.length !== n) errors.push(`位置数量不等于款式数量：当前款式 ${n} 个，位置 ${positions.length} 个。请点击“应用设置 / 生成盒子”。`);
+      if (targetIdxs.length === 0) errors.push('请至少选择 1 个目标款。');
+
+      positions.forEach(pos => {
+        if (pos.allowedMask === 0) errors.push(`${pos.label} 把所有款都排除了，这不可能。`);
+      });
+
+      if (errors.length) {
+        els.messages.innerHTML = `<div class="error">${errors.map(escapeHtml).join('<br>')}</div>`;
+        return;
+      }
+
+      const size = 1 << n;
+      const popCounts = precomputePopCounts(size);
+      const allowedMasks = positions.map(p => p.allowedMask);
+      const total = countMatchings(allowedMasks, n, popCounts);
+
+      if (total <= 0) {
+        els.messages.innerHTML = `<div class="error">这些排除信息互相矛盾，没有任何一种完整排列能同时满足。请检查是否把太多款排除了。</div>`;
+        return;
+      }
+
+      const targetMask = targetIdxs.reduce((mask, idx) => mask | (1 << idx), 0);
+      const targetNames = targetIdxs.map(i => styles[i]);
+      const visiblePositions = visibleRows.map(r => r.positionIndex);
+      const hiddenPositions = hiddenRows.map(r => r.positionIndex);
+      const selectedPositions = visibleRows.filter(r => r.buy).map(r => r.positionIndex);
+
+      const countCache = new Map();
+      function countWithForbidden(forbidMasks) {
+        const newAllowed = allowedMasks.map((mask, idx) => mask & ~forbidMasks[idx]);
+        const key = newAllowed.join('|');
+        if (countCache.has(key)) return countCache.get(key);
+        const value = countMatchings(newAllowed, n, popCounts);
+        countCache.set(key, value);
+        return value;
+      }
+
+      function forbidOn(positionIndexes, mask) {
+        const arr = Array(n).fill(0);
+        positionIndexes.forEach(pos => { arr[pos] |= mask; });
+        return arr;
+      }
+
+      function probabilityAtLeastOneTargetIn(positionIndexes) {
+        if (positionIndexes.length === 0) return 0;
+        if (targetIdxs.length === 1) {
+          const target = targetIdxs[0];
+          return positionIndexes.reduce((sum, pos) => sum + marginals[pos][target], 0);
+        }
+        if (positionIndexes.length === 1) {
+          const pos = positionIndexes[0];
+          return targetIdxs.reduce((sum, target) => sum + marginals[pos][target], 0);
+        }
+        const noTargetCount = countWithForbidden(forbidOn(positionIndexes, targetMask));
+        return 1 - noTargetCount / total;
+      }
+
+      function probabilityAllTargetsIn(positionIndexes) {
+        if (targetIdxs.length === 0) return 0;
+        if (positionIndexes.length < targetIdxs.length) return 0;
+        if (targetIdxs.length === 1) return probabilityAtLeastOneTargetIn(positionIndexes);
+        if (positionIndexes.length === positions.length) return 1;
+        const set = new Set(positionIndexes);
+        const outside = positions.map((_, idx) => idx).filter(idx => !set.has(idx));
+        const count = countWithForbidden(forbidOn(outside, targetMask));
+        return count / total;
+      }
+
+      const marginals = computeMarginals(allowedMasks, n, total, popCounts);
+
+      const hiddenStyleProb = Array(n).fill(0);
+      const visibleStyleProb = Array(n).fill(0);
+      for (const pos of hiddenPositions) {
+        for (let s = 0; s < n; s++) hiddenStyleProb[s] += marginals[pos][s];
+      }
+      for (const pos of visiblePositions) {
+        for (let s = 0; s < n; s++) visibleStyleProb[s] += marginals[pos][s];
+      }
+
+      const pAnyTargetHidden = probabilityAtLeastOneTargetIn(hiddenPositions);
+      const pAllTargetsVisible = 1 - pAnyTargetHidden;
+      const expectedTargetHidden = targetIdxs.reduce((sum, s) => sum + hiddenStyleProb[s], 0);
+      const expectedTargetVisible = targetIdxs.reduce((sum, s) => sum + visibleStyleProb[s], 0);
+
+      const bestSingle = visibleRows
+        .map(row => ({
+          row,
+          p: targetIdxs.reduce((sum, s) => sum + marginals[row.positionIndex][s], 0)
+        }))
+        .sort((a, b) => b.p - a.p)[0];
+
+      els.messages.innerHTML = `
+        <div class="ok">
+          已计算所有符合条件的完整排列：<b>${formatCount(total)}</b> 种。
+          目标款：<b>${targetNames.map(escapeHtml).join(' / ')}</b>。
+          ${hiddenRows.length ? `有 <b>${hiddenRows.length}</b> 个已被买走/隐藏盒子，已纳入概率。` : '当前是完整段，没有隐藏盒。'}
+        </div>`;
+
+      els.metrics.innerHTML = [
+        makeMetric('最佳单盒命中任意目标款', bestSingle ? formatPct(bestSingle.p) : '—', bestSingle ? `推荐：${escapeHtml(bestSingle.row.label)}` : ''),
+        makeMetric('至少一个目标款已经被买走/隐藏', formatPct(pAnyTargetHidden), hiddenRows.length ? `隐藏区目标款期望数量：${expectedTargetHidden.toFixed(3)}` : '完整段时为 0'),
+        makeMetric('所有目标款仍在可见盒里', formatPct(pAllTargetsVisible), `可见区目标款期望数量：${expectedTargetVisible.toFixed(3)}`),
+        makeMetric('合法完整排列数', formatCount(total), '排除信息越多，合法排列通常越少')
+      ].join('');
+
+      renderSelectedResult({ positions, visibleRows, selectedPositions, targetIdxs, styles, marginals, probabilityAtLeastOneTargetIn, probabilityAllTargetsIn });
+      renderBoxTable({ positions, visibleRows, hiddenRows, targetIdxs, styles, marginals, hiddenStyleProb, pAnyTargetHidden });
+      renderComboResult({ visibleRows, targetIdxs, styles, marginals, probabilityAtLeastOneTargetIn, probabilityAllTargetsIn });
+    }
+
+    function renderSelectedResult(ctx) {
+      const { visibleRows, selectedPositions, targetIdxs, styles, marginals, probabilityAtLeastOneTargetIn, probabilityAllTargetsIn } = ctx;
+      if (selectedPositions.length === 0) {
+        els.selectedResult.innerHTML = `
+          <h3>你勾选的购买组合</h3>
+          <div class="notice">你还没有勾选“加入我的购买组合”。可以在可见盒子行里勾选，然后重新计算。</div>`;
+        return;
+      }
+
+      const selectedRows = visibleRows.filter(r => r.buy);
+      const pAtLeast = probabilityAtLeastOneTargetIn(selectedPositions);
+      const pAll = probabilityAllTargetsIn(selectedPositions);
+      const expected = targetIdxs.reduce((sum, s) => {
+        return sum + selectedPositions.reduce((acc, pos) => acc + marginals[pos][s], 0);
+      }, 0);
+
+      const styleRows = targetIdxs.map(s => {
+        const p = selectedPositions.reduce((sum, pos) => sum + marginals[pos][s], 0);
+        return `<tr><td>${escapeHtml(styles[s])}</td><td class="prob-cell">${barHtml(p)}</td></tr>`;
+      }).join('');
+
+      els.selectedResult.innerHTML = `
+        <h3>你勾选的购买组合</h3>
+        <div class="result-grid">
+          ${makeMetric('买这些盒，至少中一个目标款', formatPct(pAtLeast), selectedRows.map(r => escapeHtml(r.label)).join('、'))}
+          ${makeMetric('买这些盒，集齐所有目标款', formatPct(pAll), targetIdxs.length === 1 ? '单目标时等同于命中目标' : '多目标时更严格')}
+          ${makeMetric('买这些盒，目标款期望数量', expected.toFixed(3), '比如 0.750 代表平均 0.75 个目标款')}
+          ${makeMetric('购买盒数', String(selectedPositions.length), '只统计可见盒')}
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>目标款</th><th>这个组合里包含它的概率</th></tr></thead>
+            <tbody>${styleRows}</tbody>
+          </table>
+        </div>`;
+    }
+
+    function renderBoxTable(ctx) {
+      const { positions, visibleRows, hiddenRows, targetIdxs, styles, marginals, hiddenStyleProb, pAnyTargetHidden } = ctx;
+
+      const visibleBody = visibleRows.map(row => {
+        const pos = row.positionIndex;
+        const pTarget = targetIdxs.reduce((sum, s) => sum + marginals[pos][s], 0);
+        const excluded = bitNames(row.excludedMask, styles);
+        const perStyle = styles.map((name, s) => `${escapeHtml(name)}：${formatPct(marginals[pos][s])}`).join('<br>');
+        return `
+          <tr>
+            <td><b>${escapeHtml(row.label)}</b>${row.buy ? '<br><span class="tag">已加入购买组合</span>' : ''}</td>
+            <td>${excluded.length ? excluded.map(escapeHtml).join('、') : '<span class="muted">无/未知</span>'}</td>
+            <td class="prob-cell">${barHtml(pTarget)}</td>
+            <td>${perStyle}</td>
+          </tr>`;
+      }).join('');
+
+      const hiddenPerStyle = styles.map((name, s) => `${escapeHtml(name)}：${formatPct(hiddenStyleProb[s])}`).join('<br>');
+      const hiddenExcluded = hiddenRows.map(row => {
+        const names = bitNames(row.excludedMask, styles);
+        return `${escapeHtml(row.label)}：${names.length ? names.map(escapeHtml).join('、') : '无/未知'}`;
+      }).join('<br>');
+
+      const hiddenTable = hiddenRows.length ? `
+        <h3>已被买走/隐藏区</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>区域</th><th>录入的排除信息</th><th>至少一个目标款在这里</th><th>各款在隐藏区的概率</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><b>${hiddenRows.length} 个隐藏盒</b></td>
+                <td>${hiddenExcluded}</td>
+                <td class="prob-cell">${barHtml(pAnyTargetHidden)}</td>
+                <td>${hiddenPerStyle}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>` : '';
+
+      els.boxTable.innerHTML = `
+        <h3>每个可见盒子的概率</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>盒子</th>
+                <th>此盒已排除</th>
+                <th>此盒命中任意目标款</th>
+                <th>此盒各款概率</th>
+              </tr>
+            </thead>
+            <tbody>${visibleBody || '<tr><td colspan="4">没有可见盒。</td></tr>'}</tbody>
+          </table>
+        </div>
+        ${hiddenTable}`;
+    }
+
+    function renderComboResult(ctx) {
+      const { visibleRows, targetIdxs, styles, marginals, probabilityAtLeastOneTargetIn, probabilityAllTargetsIn } = ctx;
+      const maxComboUpper = Math.max(1, visibleRows.length);
+      els.maxCombo.max = maxComboUpper;
+      const maxCombo = clampInt(els.maxCombo.value, 1, maxComboUpper, 3);
+      els.maxCombo.value = maxCombo;
+
+      if (visibleRows.length === 0) {
+        els.comboResult.innerHTML = '';
+        return;
+      }
+
+      const visiblePositions = visibleRows.map(r => r.positionIndex);
+      const byPos = new Map(visibleRows.map(r => [r.positionIndex, r]));
+      const sections = [];
+      const comboLimit = targetIdxs.length > 1 && styles.length > EXACT_MULTI_TARGET_COMBO_STYLE_LIMIT
+        ? LARGE_MULTI_TARGET_COMBO_LIMIT
+        : COMBO_ENUM_LIMIT;
+
+      for (let k = 1; k <= Math.min(maxCombo, visibleRows.length); k++) {
+        const totalCombos = combinationCount(visibleRows.length, k);
+        if (totalCombos > comboLimit) {
+          const reason = targetIdxs.length > 1 && styles.length > EXACT_MULTI_TARGET_COMBO_STYLE_LIMIT
+            ? '多个目标款且款式较多，精确组合评分会反复计算大量排列'
+            : '组合数量太多';
+          sections.push(`<div class="notice">买 ${k} 盒的组合数有 ${totalCombos} 个，超过 ${comboLimit} 个。${reason}，为避免卡顿已跳过自动推荐；你仍然可以手动勾选这些盒子后计算精确概率。</div>`);
+          continue;
+        }
+
+        const combos = combinations(visiblePositions, k, comboLimit);
+        const scored = combos.map(combo => {
+          const pAtLeast = probabilityAtLeastOneTargetIn(combo);
+          const pAll = probabilityAllTargetsIn(combo);
+          const expected = targetIdxs.reduce((sum, s) => sum + combo.reduce((acc, pos) => acc + marginals[pos][s], 0), 0);
+          const labels = combo.map(pos => byPos.get(pos).label);
+          return { combo, labels, pAtLeast, pAll, expected };
+        }).sort((a, b) => {
+          if (b.pAtLeast !== a.pAtLeast) return b.pAtLeast - a.pAtLeast;
+          if (b.pAll !== a.pAll) return b.pAll - a.pAll;
+          return b.expected - a.expected;
+        }).slice(0, 8);
+
+        const rows = scored.map((item, idx) => `
+          <tr>
+            <td>${idx + 1}</td>
+            <td>${item.labels.map(escapeHtml).join('、')}</td>
+            <td class="prob-cell">${barHtml(item.pAtLeast)}</td>
+            <td class="prob-cell">${barHtml(item.pAll)}</td>
+            <td>${item.expected.toFixed(3)}</td>
+          </tr>`).join('');
+
+        sections.push(`
+          <h3>推荐：买 ${k} 盒的最佳组合</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>排名</th>
+                  <th>组合</th>
+                  <th>至少中一个目标款</th>
+                  <th>集齐所有目标款</th>
+                  <th>目标款期望数量</th>
+                </tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>`);
+      }
+
+      els.comboResult.innerHTML = sections.join('');
+    }
+
+    els.applyBtn.addEventListener('click', () => renderAll());
+    els.calcBtn.addEventListener('click', calculate);
+    els.clearBtn.addEventListener('click', clearExclusions);
+    els.exampleFullBtn.addEventListener('click', loadExampleFull);
+    els.exampleHiddenBtn.addEventListener('click', loadExampleHidden);
+    els.exampleTwoTargetBtn.addEventListener('click', loadExampleTwoTarget);
+
+    els.visibleCount.addEventListener('change', () => renderAll());
+    els.styleNames.addEventListener('change', () => renderAll());
+
+    renderAll({
+      targetNames: ['A'],
+      visibleRows: [
+        { label: '1号盒', buy: false, excludedNames: [] },
+        { label: '2号盒', buy: false, excludedNames: [] },
+        { label: '3号盒', buy: false, excludedNames: [] },
+        { label: '4号盒', buy: false, excludedNames: [] },
+        { label: '5号盒', buy: false, excludedNames: [] },
+        { label: '6号盒', buy: false, excludedNames: [] }
+      ],
+      hiddenRows: []
+    });
+  </script>
+</body>
+</html>
